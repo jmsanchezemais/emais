@@ -1,0 +1,111 @@
+Actúa como un ingeniero Python senior especializado en Jira Cloud API + python-pptx.
+
+Quiero que generes un script Python completo, de producción, que cree un PowerPoint de seguimiento de proyectos a partir de Jira con estos requisitos EXACTOS.
+
+1. Stack y estilo de código
+- Python 3.12.
+- Usar requests y python-pptx.
+- Código limpio, modular, con funciones pequeñas y nombres claros.
+- Comentarios solo donde aporten valor.
+- Sin hardcodear secretos (leer email/token/site por variables de entorno).
+- Manejo robusto de errores HTTP y de guardado de archivos.
+
+2. Entrada Jira
+- JQL exacta:
+  project = P20 AND resolution IN (Unresolved, "Sin resolver")
+- Campos:
+  summary, assignee, duedate, priority, issuetype, customfield_10000, customfield_10002, customfield_10625
+- customfield_10000 = EPIC_LINK
+- customfield_10002 = EPIC_NAME
+- customfield_10625 = START_DATE
+
+3. Obtención de issues (con paginación y fallback)
+- Intentar primero endpoint:
+  /rest/api/3/search/jql
+  con paginación por nextPageToken.
+- Si devuelve 410, usar fallback:
+  /rest/api/3/search
+  con paginación por startAt.
+- maxResults=100 por página.
+- Devolver todos los issues.
+
+4. Enriquecimiento por padre/épica
+- Agrupar por EPIC_LINK (si no hay, usar clave SIN_EPICA).
+- Para cada grupo, obtener:
+  título del proyecto, PM, inicio, fin.
+- Si existe padre (no SIN_EPICA), llamar a /rest/api/3/issue/{key} y usar sus fields para:
+  título (summary), PM (assignee.displayName), inicio (START_DATE), fin (duedate).
+- Si falla la llamada del padre, mantener datos derivados de hijos.
+- Clasificación de hijos:
+  riesgos = issuetype.name == "PROY - Riesgo En Proyecto"
+  bloqueantes = priority.name == "Blocker"
+- Cada riesgo/bloqueante debe incluir resumen y URL Jira browse.
+
+5. Generación PPT respetando diseño de plantilla
+- Partir de plantilla.pptx.
+- Clonar una diapositiva donante de contenido (usar índice 6 si existe; si no, 0).
+- Crear una diapositiva por grupo ordenada alfabéticamente por título.
+- Eliminar de cada slide generada los iconos decorativos:
+  - shape con nombre que contenga "Google Shape"
+  - imágenes pequeñas decorativas de la columna de iconos (pictures pequeñas en lado derecho).
+- Actualizar número de diapositiva.
+
+6. Título y PM
+- Título: cargar texto del proyecto y, si es largo, aplicar fit_text para evitar solape con PM.
+- PM: usar placeholder de texto del subtítulo, mantener posición original del layout.
+- PM con estilo:
+  Roboto, 18 pt, bold, color gris #7F7F7F.
+- Añadir un poco de separación vertical entre título y PM usando margen interno del text_frame (NO moviendo la shape horizontalmente).
+
+7. Cuerpo del contenido (bloque derecho) con formato exacto
+- Estructura de párrafos:
+  BDC
+  (línea en blanco)
+  Riesgos:
+  [líneas riesgos o "No existen"]
+  (línea en blanco)
+  Bloquantes:
+  [líneas bloqueantes o "No existen"]
+  (línea en blanco)
+  Comentarios del proyecto:
+  (línea en blanco)
+  Fechas
+  (línea en blanco)
+  Inicio: <fecha>
+  Cierre previsto: <fecha>
+  (línea en blanco)
+  Feedback:
+  (línea en blanco)
+- Estilos:
+  - BDC: Roboto 12 bold
+  - Riesgos: Roboto 12 bold rojo #C00000
+  - Bloquantes: Roboto 12 bold amarillo #F5B800
+  - Comentarios del proyecto / Fechas: Roboto 12 bold
+  - Líneas de riesgos y bloqueantes: Calibri 12 negro, con hipervínculo a Jira, sin subrayado
+  - "No existen": Calibri Light 12
+  - Inicio / Cierre previsto / Feedback: 10 pt (más pequeño para ahorrar espacio)
+- word_wrap=True en el cuadro de contenido.
+
+8. Regla de desplazamiento adaptativo del bloque de contenido
+- Si (número de líneas de riesgos + bloqueantes) > 3:
+  desplazar hacia arriba TODO el cuadro de contenido derecho.
+- Desplazamiento progresivo:
+  6 pt por cada línea por encima de 3.
+- Tope máximo de desplazamiento: 36 pt.
+
+9. Guardado robusto del PPT
+- Intentar guardar en:
+  seguimiento_proyectos_PRO.pptx
+- Si está bloqueado, probar:
+  seguimiento_proyectos_PRO_generado.pptx
+- Si también está bloqueado, guardar en:
+  seguimiento_proyectos_PRO_YYYYMMDD_HHMMSS.pptx
+- Si todo falla, lanzar excepción clara.
+- Mostrar por consola el nombre final guardado.
+
+10. Main
+- Flujo:
+  obtener issues -> agrupar/enriquecer -> generar ppt -> imprimir estado.
+- Mensajes de progreso en consola.
+
+Entrega únicamente el código Python completo, listo para ejecutar, sin texto adicional.

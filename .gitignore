@@ -1,0 +1,22 @@
+# Ignore everything
+/*
+
+# But not SINAPITOKEN
+!/SINAPITOKEN
+!/SINAPITOKEN/**
+
+# Gitignore and tracking
+!.gitignore
+
+# Python cache within SINAPITOKEN
+/SINAPITOKEN/**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.env

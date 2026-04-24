@@ -1,0 +1,2 @@
+- generarPPTSeguimiento.py: Este archivo se conecta a Jira, obtiene las incidencias abiertas del proyecto P20, las agrupa por épica y genera un PPT de seguimiento con esa información. Usa como fuente el archivo plantilla.pptx
+- generarPPTSeguimientoSVH.py: Este archivo se conecta a Jira, obtiene los PROYECTOS SVH, recupera sus incidencias hijas abiertas y genera un PPT de seguimiento. Usa como fuente el archivo plantillaSVH.pptx

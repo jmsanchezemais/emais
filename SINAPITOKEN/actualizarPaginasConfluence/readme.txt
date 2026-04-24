@@ -1,0 +1,2 @@
+- El fichero actualizaPaginasConfluence.py recorre todas las páginas dentro de la carpeta raíz determinada por la página de referencia, busca la tabla con los datos del proyecto, extrae el número de issue del PPM, obtiene los datos actualizados desde Jira y actualiza la tabla en Confluence si hay cambios.
+- El fichero actualizarPaginasConfluence actualiza páginas de Confluence con datos de Jira basándose en un listado de URLs. Para cada página, se hace un backup local y en Confluence antes de modificarla.

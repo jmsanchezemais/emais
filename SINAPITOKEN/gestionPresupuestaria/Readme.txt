@@ -1,0 +1,2 @@
+Este script automatiza la creación de una HU en Jira para el control presupuestario de un proyecto, junto con tareas derivadas y su vinculación.
+Es necesario cambiar https://emais.atlassian.net/jira/software/c/projects/JOSE/ por el proyecto a utilizar
